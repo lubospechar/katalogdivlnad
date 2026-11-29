@@ -32,6 +32,8 @@
             gap: 10px;
             width: 350px;
             max-width: calc(100vw - 20px);
+            max-height: calc(100vh - 20px);
+            overflow-y: auto;
         }
 
         .info-panel {
@@ -43,6 +45,7 @@
             border-radius: 6px;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
             font: 14px Arial, sans-serif;
+            flex-shrink: 0;
         }
 
         .feature-counter {
@@ -173,6 +176,35 @@
             color: #666666;
             font-size: 12px;
         }
+
+        /* F-factor legend: 7 risk classes from the reference map. */
+        #f-legend h3 {
+            margin: 0 0 6px;
+            font-size: 15px;
+        }
+
+        #f-legend .legend-subtitle {
+            margin: 0 0 10px;
+            font-size: 13px;
+        }
+
+        #f-legend .f-legend-row {
+            display: grid;
+            grid-template-columns: 48px 85px minmax(0, 1fr);
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 5px;
+            font-size: 12px;
+        }
+
+        #f-legend .f-legend-row:last-child {
+            margin-bottom: 0;
+        }
+
+        #f-legend .f-legend-color {
+            display: block;
+            height: 15px;
+        }
     </style>
 </head>
 
@@ -249,6 +281,48 @@
 
         <ol id="measure-list"></ol>
 
+    </div>
+
+    <!-- F-factor legend for PovIV_W polygons (display only). -->
+    <div id="f-legend" class="info-panel">
+        <h3>Povodí IV. řádu – faktor F</h3>
+        <p class="legend-subtitle">Míra ohroženosti území (F)</p>
+
+        <div class="f-legend-row">
+            <span class="f-legend-color" style="background-color: #ffebed;"></span>
+            <span>0,00–0,10</span>
+            <span>(1) velmi nízká</span>
+        </div>
+        <div class="f-legend-row">
+            <span class="f-legend-color" style="background-color: #fad9d2;"></span>
+            <span>0,10–0,20</span>
+            <span>(2) nízká</span>
+        </div>
+        <div class="f-legend-row">
+            <span class="f-legend-color" style="background-color: #ffb4af;"></span>
+            <span>0,20–0,30</span>
+            <span>(3) spíše nízká</span>
+        </div>
+        <div class="f-legend-row">
+            <span class="f-legend-color" style="background-color: #fc9e92;"></span>
+            <span>0,30–0,40</span>
+            <span>(4) střední</span>
+        </div>
+        <div class="f-legend-row">
+            <span class="f-legend-color" style="background-color: #f8716e;"></span>
+            <span>0,40–0,50</span>
+            <span>(5) spíše vysoká</span>
+        </div>
+        <div class="f-legend-row">
+            <span class="f-legend-color" style="background-color: #ea5154;"></span>
+            <span>0,50–0,60</span>
+            <span>(6) vysoká</span>
+        </div>
+        <div class="f-legend-row">
+            <span class="f-legend-color" style="background-color: #b71628;"></span>
+            <span>0,60–1,00</span>
+            <span>(7) velmi vysoká</span>
+        </div>
     </div>
 
 </div>
@@ -464,14 +538,27 @@
         }
     }
 
-    // Polygon layer - bottom (red)
+    // Map backend-calculated F categories to the existing legend colors.
+    const fColors = {
+        1: '#ffebed',
+        2: '#fad9d2',
+        3: '#ffb4af',
+        4: '#fc9e92',
+        5: '#f8716e',
+        6: '#ea5154',
+        7: '#b71628'
+    };
+
+    // Polygon layer - bottom (colored according to F)
     const polygonLayer = L.geoJSON(null, {
-        style: {
-            color: '#c62828',
-            weight: 1,
-            opacity: 0.9,
-            fillColor: '#e53935',
-            fillOpacity: 0.20
+        style: function(feature) {
+            return {
+                color: '#c62828',
+                weight: 1,
+                opacity: 0.9,
+                fillColor: fColors[feature.properties?.f_class] ?? '#bdbdbd',
+                fillOpacity: 0.55
+            };
         },
 
         interactive: true,

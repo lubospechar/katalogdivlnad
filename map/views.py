@@ -252,22 +252,22 @@ class PovIVWPolygonsView(View):
                 Transform("geom", 4326),
                 precision=9,
             )
-        ).values(
-            "id",
-            "geometry_json",
-        )
+        ).only("id", "mean_f")
 
         features = []
 
-        for record in queryset.iterator(chunk_size=100):
-            features.append({
-                "type": "Feature",
-                "id": record["id"],
-                "geometry": json.loads(
-                    record["geometry_json"]
-                ),
-                "properties": {},
-            })
+        for polygon in queryset.iterator(chunk_size=100):
+            features.append(
+                {
+                    "type": "Feature",
+                    "id": polygon.pk,
+                    "geometry": json.loads(polygon.geometry_json),
+                    "properties": {
+                        "mean_f": polygon.mean_f,
+                        "f_class": polygon.get_f_class(),
+                    },
+                }
+            )
 
         return JsonResponse({
             "type": "FeatureCollection",
@@ -356,4 +356,3 @@ class MapFeatureMeasuresView(View):
         response["Cache-Control"] = "no-store"
 
         return response
-

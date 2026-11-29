@@ -1,3 +1,4 @@
+import math
 
 from django.contrib.gis.db import models
 from django.db.models import F
@@ -249,6 +250,40 @@ class PovIVW(models.Model):
             .select_related("measure")
             .order_by(F("score").desc(nulls_last=True), "measure_id")
         )
+
+
+    def get_f_class(self):
+        """
+        Return the F risk category (1-7) for the polygon.
+
+        Original MEAN_F values are stored on a 0-100 scale.
+        The legend uses the normalized 0-1 scale.
+
+        Return None for missing, non-finite or out-of-range values.
+        """
+        if self.mean_f is None:
+            return None
+
+        f_value = self.mean_f / 100.0
+
+        if not math.isfinite(f_value) or not 0.0 <= f_value <= 1.0:
+            return None
+
+        if f_value < 0.10:
+            return 1
+        if f_value < 0.20:
+            return 2
+        if f_value < 0.30:
+            return 3
+        if f_value < 0.40:
+            return 4
+        if f_value < 0.50:
+            return 5
+        if f_value < 0.60:
+            return 6
+
+        return 7
+
 
 
 
