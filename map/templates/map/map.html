@@ -241,6 +241,57 @@
             display: block;
             width: 48px;
         }
+
+        /* Tooltips are loaded from the two dedicated hover endpoints. */
+        .leaflet-tooltip.feature-hover-tooltip {
+            max-width: 310px;
+            padding: 0;
+            border: 1px solid #d1d5db;
+            border-radius: 7px;
+            background: #ffffff;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.22);
+            font: 13px Arial, sans-serif;
+            white-space: normal;
+            pointer-events: none;
+        }
+
+        .hover-card {
+            min-width: 205px;
+            padding: 10px 12px;
+            border-left: 4px solid #c62828;
+        }
+
+        .hover-card.kdk-hover {
+            border-left-color: #0a5c9f;
+        }
+
+        .hover-title {
+            margin-bottom: 8px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .hover-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            margin-top: 5px;
+        }
+
+        .hover-row-label {
+            color: #555555;
+        }
+
+        .hover-row-value {
+            font-weight: 600;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        .hover-message {
+            color: #555555;
+        }
     </style>
 </head>
 
@@ -302,18 +353,23 @@
         <h3>Vybrané povodí IV. řádu</h3>
 
         <div class="feature-detail">
-            Vrstva:
-            <strong id="selected-feature-layer"></strong>
-        </div>
-
-        <div class="feature-detail">
             ID povodí:
             <strong id="selected-feature-id"></strong>
         </div>
 
         <div class="feature-detail">
-            F (míra ohroženosti):
+            ČHP:
+            <strong id="selected-feature-chp"></strong>
+        </div>
+
+        <div class="feature-detail">
+            F (relativní riziko):
             <strong id="selected-feature-f"></strong>
+        </div>
+
+        <div class="feature-detail">
+            Kategorie:
+            <strong id="selected-feature-category"></strong>
         </div>
 
         <h4>Opatření podle skóre</h4>
@@ -456,14 +512,17 @@
     const featureInfo =
         document.getElementById('feature-info');
 
-    const selectedFeatureLayer =
-        document.getElementById('selected-feature-layer');
-
     const selectedFeatureId =
         document.getElementById('selected-feature-id');
 
+    const selectedFeatureChp =
+        document.getElementById('selected-feature-chp');
+
     const selectedFeatureF =
         document.getElementById('selected-feature-f');
+
+    const selectedFeatureCategory =
+        document.getElementById('selected-feature-category');
 
     const measureStatus =
         document.getElementById('measure-status');
@@ -513,14 +572,8 @@
         measureStatus.textContent = '';
     }
 
-    // Select map feature and load its measures
-    async function selectFeature(
-        featureType,
-        layerName,
-        featureId,
-        featureF = null
-    ) {
-        // Cancel previous selection request
+    // One request supplies both the polygon information and its 10 top measures.
+    async function selectPolygon(featureId) {
         if (activeSelectionController) {
             activeSelectionController.abort();
         }
@@ -528,90 +581,60 @@
         const controller = new AbortController();
         activeSelectionController = controller;
 
-        // Display selected feature information
-        selectedFeatureLayer.textContent = layerName;
-        selectedFeatureId.textContent =
-            featureId ?? 'Neznámé';
-
-        // Display the polygon F value once in the panel header.
-        const formatF = value => (
-            value !== null && value !== undefined && value !== '' &&
-            Number.isFinite(Number(value))
-        )
-            ? Number(value).toLocaleString('cs-CZ', {
-                maximumFractionDigits: 2
-            })
-            : 'Neuvedeno';
-
-        selectedFeatureF.textContent = formatF(featureF);
-
+        selectedFeatureId.textContent = featureId ?? 'Neznámé';
+        selectedFeatureChp.textContent = 'Načítání…';
+        selectedFeatureF.textContent = 'Načítání…';
+        selectedFeatureCategory.textContent = 'Načítání…';
         measureList.replaceChildren();
-
-        measureStatus.textContent =
-            'Načítání opatření…';
-
+        measureStatus.textContent = 'Načítání opatření…';
         featureInfo.style.display = 'block';
 
-        // Check feature ID
         if (featureId == null) {
-            measureStatus.textContent =
-                'Chybí identifikátor vybraného prvku.';
+            measureStatus.textContent = 'Chybí identifikátor povodí.';
             return;
         }
 
         try {
-            // Request measures
-            const url =
-                `/map/feature/${encodeURIComponent(featureType)}/` +
-                `${encodeURIComponent(featureId)}/`;
+            const url = `/map/feature/poviv_w/${encodeURIComponent(featureId)}/`;
+            const data = await fetchJson(url, controller.signal);
 
-            const data = await fetchJson(
-                url,
-                controller.signal
-            );
-
-            if (
-                controller.signal.aborted ||
-                activeSelectionController !== controller
-            ) {
+            if (controller.signal.aborted ||
+                activeSelectionController !== controller) {
                 return;
             }
 
-            if (!Array.isArray(data.measures)) {
-                throw new Error(
-                    'Neplatná odpověď serveru s opatřeními.'
-                );
+            if (!data.polygon || !Array.isArray(data.measures)) {
+                throw new Error('Neplatná odpověď serveru.');
             }
+
+            // Fields have the same names and values as the polygon hover API.
+            const polygon = data.polygon;
+            selectedFeatureId.textContent = polygon.id ?? featureId;
+            selectedFeatureChp.textContent = polygon.chp_4 || 'Neuvedeno';
+            selectedFeatureF.textContent = formatHoverNumber(polygon.f);
+            selectedFeatureCategory.textContent = polygon.f_class == null
+                ? 'Neuvedeno'
+                : `${polygon.f_class} – ${polygon.f_class_label || 'bez popisu'}`;
+
+            // Reuse the click response for future mouseovers of this polygon.
+            hoverCache.set(`poviv_w:${featureId}`, polygon);
 
             measureStatus.textContent = '';
-
-            // Fall back to the existing measures API if the GeoJSON has no F.
-            if (featureF === null || featureF === undefined) {
-                selectedFeatureF.textContent = formatF(data.measures[0]?.f);
-            }
-
-            // No measures found
             if (data.measures.length === 0) {
                 measureStatus.textContent =
                     'Pro toto povodí nejsou dostupná opatření.';
                 return;
             }
 
-            // Display measures as clickable links
             for (const measure of data.measures) {
                 const item = document.createElement('li');
                 const link = document.createElement('a');
-
                 link.textContent = measure.name;
                 link.href = measure.url;
-
-                // Open measure details in a new tab
                 link.target = '_blank';
                 link.rel = 'noopener noreferrer';
-
                 item.appendChild(link);
 
-                // Display both the calculated and normalized scores.
                 const scoreValues = [];
                 if (measure.score !== null && measure.score !== undefined) {
                     scoreValues.push(`skóre: ${measure.score}`);
@@ -625,25 +648,173 @@
                     scoreLine.textContent = scoreValues.join(' | ');
                     item.appendChild(scoreLine);
                 }
-
                 measureList.appendChild(item);
             }
-
         } catch (error) {
             if (error.name === 'AbortError') {
                 return;
             }
-
-            console.error(
-                'Nepodařilo se načíst opatření:',
-                error
-            );
-
+            console.error('Nepodařilo se načíst povodí a opatření:', error);
             if (activeSelectionController === controller) {
-                measureStatus.textContent =
-                    'Opatření se nepodařilo načíst.';
+                selectedFeatureChp.textContent = 'Nedostupné';
+                selectedFeatureF.textContent = 'Nedostupné';
+                selectedFeatureCategory.textContent = 'Nedostupné';
+                measureStatus.textContent = 'Údaje se nepodařilo načíst.';
             }
         }
+    }
+
+    // The two endpoints serve detailed information only when a feature is hovered.
+    const hoverEndpoints = {
+        poviv_w: '/map/hover/poviv-w/',
+        kdk: '/map/hover/kdk/'
+    };
+
+    const hoverCache = new Map();
+
+    function formatHoverNumber(value) {
+        if (value === null || value === undefined || value === '' ||
+            !Number.isFinite(Number(value))) {
+            return 'Neuvedeno';
+        }
+        return Number(value).toLocaleString('cs-CZ', {
+            maximumFractionDigits: 2
+        });
+    }
+
+    // All tooltip text is inserted as text nodes, never as untrusted HTML.
+    function createHoverCard(type, data) {
+        const card = document.createElement('div');
+        card.className = type === 'kdk' ? 'hover-card kdk-hover' : 'hover-card';
+
+        const title = document.createElement('div');
+        title.className = 'hover-title';
+        title.textContent = type === 'kdk'
+            ? 'Kritická dráha krajiny (KDK)'
+            : 'Povodí IV. řádu';
+        card.appendChild(title);
+
+        function addRow(label, value) {
+            const row = document.createElement('div');
+            row.className = 'hover-row';
+
+            const left = document.createElement('span');
+            left.className = 'hover-row-label';
+            left.textContent = label;
+
+            const right = document.createElement('span');
+            right.className = 'hover-row-value';
+            right.textContent = value == null || value === ''
+                ? 'Neuvedeno'
+                : String(value);
+
+            row.append(left, right);
+            card.appendChild(row);
+        }
+
+        if (type === 'poviv_w') {
+            addRow('ID povodí:', data.id);
+        } else {
+            addRow('ID KDK:', data.fid_kdk ?? data.id);
+            addRow('Název toku:', data.naz_tok);
+        }
+
+        addRow('ČHP:', data.chp_4);
+        addRow('F (relativní riziko):', formatHoverNumber(data.f));
+
+        const category = data.f_class == null
+            ? 'Neuvedeno'
+            : `${data.f_class} – ${data.f_class_label || 'bez popisu'}`;
+        addRow('Kategorie:', category);
+
+        return card;
+    }
+
+    function createHoverMessage(message, type) {
+        const card = document.createElement('div');
+        card.className = type === 'kdk' ? 'hover-card kdk-hover' : 'hover-card';
+        const text = document.createElement('span');
+        text.className = 'hover-message';
+        text.textContent = message;
+        card.appendChild(text);
+        return card;
+    }
+
+    function attachHoverTooltip(layer, featureType, featureId) {
+        layer.bindTooltip(createHoverMessage('Načítání údajů…', featureType), {
+            sticky: true,
+            direction: 'top',
+            offset: [0, -12],
+            opacity: 1,
+            interactive: false,
+            className: 'feature-hover-tooltip'
+        });
+
+        let isHovered = false;
+        let hoverTimer = null;
+        let hoverController = null;
+
+        layer.on('mouseover', function() {
+            isHovered = true;
+            const key = `${featureType}:${featureId}`;
+
+            if (hoverCache.has(key)) {
+                layer.setTooltipContent(
+                    createHoverCard(featureType, hoverCache.get(key))
+                );
+                return;
+            }
+
+            layer.setTooltipContent(
+                createHoverMessage('Načítání údajů…', featureType)
+            );
+
+            // A short delay avoids flooding the server while crossing many lines.
+            hoverTimer = setTimeout(async function() {
+                hoverTimer = null;
+                const controller = new AbortController();
+                hoverController = controller;
+                const url = hoverEndpoints[featureType] +
+                    encodeURIComponent(featureId) + '/';
+
+                try {
+                    const data = await fetchJson(url, controller.signal);
+                    if (!isHovered || controller.signal.aborted) {
+                        return;
+                    }
+                    hoverCache.set(key, data);
+                    layer.setTooltipContent(createHoverCard(featureType, data));
+                } catch (error) {
+                    if (error.name === 'AbortError' || !isHovered) {
+                        return;
+                    }
+                    console.error('Nepodařilo se načíst údaje prvku:', error);
+                    layer.setTooltipContent(createHoverMessage(
+                        'Údaje se nepodařilo načíst.', featureType
+                    ));
+                } finally {
+                    if (hoverController === controller) {
+                        hoverController = null;
+                    }
+                }
+            }, 150);
+        });
+
+        function stopHover() {
+            isHovered = false;
+            if (hoverTimer !== null) {
+                clearTimeout(hoverTimer);
+                hoverTimer = null;
+            }
+            if (hoverController) {
+                hoverController.abort();
+                hoverController = null;
+            }
+            layer.closeTooltip();
+        }
+
+        layer.on('mouseout', stopHover);
+        return stopHover;
     }
 
     // Map backend-calculated F categories to the existing legend colors.
@@ -672,13 +843,12 @@
         interactive: true,
 
         onEachFeature: function(feature, layer) {
+            const stopHover = attachHoverTooltip(layer, 'poviv_w', feature.id);
+
             layer.on('click', function() {
-                selectFeature(
-                    'poviv_w',
-                    'Povodí IV. řádu',
-                    feature.id,
-                    feature.properties?.mean_f
-                );
+                // Cancel a pending hover request: click loads both sets of data.
+                stopHover();
+                selectPolygon(feature.id);
             });
         }
     }).addTo(map);
@@ -710,9 +880,12 @@
             };
         },
 
-        // Display KDK lines without mouse interactions.
-        // Hover can be enabled later by switching this to true.
-        interactive: false
+        // KDK lines react to hover only; no click handler is registered.
+        interactive: true,
+
+        onEachFeature: function(feature, layer) {
+            attachHoverTooltip(layer, 'kdk', feature.id);
+        }
     }).addTo(map);
 
     // Layer visibility control

@@ -22,6 +22,138 @@ class MapView(TemplateView):
     template_name = "map/map.html"
 
 
+
+POVIVW_F_LABELS = {
+    1: "velmi nízká",
+    2: "nízká",
+    3: "spíše nízká",
+    4: "střední",
+    5: "spíše vysoká",
+    6: "vysoká",
+    7: "velmi vysoká",
+}
+
+KDK_F_LABELS = {
+    1: "velmi nízké",
+    2: "nízké",
+    3: "spíše nízké",
+    4: "střední",
+    5: "spíše vysoké",
+    6: "vysoké",
+    7: "velmi vysoké",
+}
+
+
+from django.http import JsonResponse
+from django.views import View
+
+from .models import KDK, PovIVW
+
+
+POVIVW_F_LABELS = {
+    1: "velmi nízká",
+    2: "nízká",
+    3: "spíše nízká",
+    4: "střední",
+    5: "spíše vysoká",
+    6: "vysoká",
+    7: "velmi vysoká",
+}
+
+KDK_F_LABELS = {
+    1: "velmi nízké",
+    2: "nízké",
+    3: "spíše nízké",
+    4: "střední",
+    5: "spíše vysoké",
+    6: "vysoké",
+    7: "velmi vysoké",
+}
+
+
+class PovIVWHoverView(View):
+    """
+    Return information for a PovIVW polygon hover tooltip.
+    """
+
+    def get(self, request, feature_id):
+        try:
+            polygon = (
+                PovIVW.objects
+                .only("id", "chp_4", "mean_f")
+                .get(pk=feature_id)
+            )
+        except PovIVW.DoesNotExist:
+            return JsonResponse(
+                {"error": "Polygon not found."},
+                status=404,
+            )
+
+        f_class = polygon.get_f_class()
+
+        f_value = (
+            round(polygon.mean_f / 100.0, 2)
+            if f_class is not None
+            else None
+        )
+
+        return JsonResponse({
+            "id": polygon.pk,
+            "chp_4": polygon.chp_4,
+            "f": f_value,
+            "f_class": f_class,
+            "f_class_label": POVIVW_F_LABELS.get(f_class),
+        })
+
+
+class KDKHoverView(View):
+    """
+    Return information for a KDK line hover tooltip.
+    """
+
+    def get(self, request, feature_id):
+        try:
+            kdk = (
+                KDK.objects
+                .only(
+                    "id",
+                    "fid_kdk",
+                    "arcid",
+                    "chp_4",
+                    "naz_tok",
+                    "f_kdk",
+                )
+                .get(pk=feature_id)
+            )
+        except KDK.DoesNotExist:
+            return JsonResponse(
+                {"error": "KDK line not found."},
+                status=404,
+            )
+
+        f_class = kdk.get_f_class()
+
+        f_value = (
+            round(kdk.f_kdk / 100.0, 2)
+            if f_class is not None
+            else None
+        )
+
+        return JsonResponse({
+            "id": kdk.pk,
+            "fid_kdk": kdk.fid_kdk,
+            "arcid": kdk.arcid,
+            "chp_4": kdk.chp_4,
+            "naz_tok": kdk.naz_tok,
+            "f": f_value,
+            "f_class": f_class,
+            "f_class_label": KDK_F_LABELS.get(f_class),
+        })
+
+
+
+
+
 class MapBoundsView(View):
 
     def get(self, request, *args, **kwargs):
@@ -284,23 +416,19 @@ class PovIVWPolygonsView(View):
 
 
 
+
 class MapFeatureMeasuresView(View):
     """
-    Return the 10 highest-scoring measures for a selected
-    PovIVW polygon.
+    Return polygon details and its 10 best measures in one HTTP response.
 
-    KDK features return an empty measure list.
-
-    Scores are retrieved from previously calculated
-    PovIVWMeasureScore records.
+    Polygon details use the same keys as PovIVWHoverView.
+    KDK features return no measures.
     """
 
     MEASURE_LIMIT = 10
 
     def get(self, request, feature_type, feature_id):
-
         if feature_type == "kdk":
-
             if not KDK.objects.filter(pk=feature_id).exists():
                 return JsonResponse(
                     {"error": "KDK feature not found."},
@@ -308,12 +436,16 @@ class MapFeatureMeasuresView(View):
                 )
 
             layer_name = "KDK"
+            polygon_data = None
             measures = []
 
         elif feature_type == "poviv_w":
-
             try:
-                polygon = PovIVW.objects.get(pk=feature_id)
+                polygon = (
+                    PovIVW.objects
+                    .only("id", "chp_4", "mean_f")
+                    .get(pk=feature_id)
+                )
             except PovIVW.DoesNotExist:
                 return JsonResponse(
                     {"error": "PovIV_W feature not found."},
@@ -321,6 +453,20 @@ class MapFeatureMeasuresView(View):
                 )
 
             layer_name = "PovIV_W"
+            f_class = polygon.get_f_class()
+
+            # Same detail structure as PovIVWHoverView.
+            polygon_data = {
+                "id": polygon.pk,
+                "chp_4": polygon.chp_4,
+                "f": (
+                    round(polygon.mean_f / 100.0, 2)
+                    if f_class is not None
+                    else None
+                ),
+                "f_class": f_class,
+                "f_class_label": POVIVW_F_LABELS.get(f_class),
+            }
 
             scores = (
                 polygon.get_measures_by_score()
@@ -337,8 +483,11 @@ class MapFeatureMeasuresView(View):
                         kwargs={"pk": result.measure_id},
                     ),
                     "score": round(result.score, 2),
-                    "score_100": round(result.score_100),
-                    "f": round(polygon.mean_f, 2),
+                    "score_100": (
+                        round(result.score_100)
+                        if result.score_100 is not None
+                        else None
+                    ),
                 }
                 for result in scores
             ]
@@ -354,9 +503,8 @@ class MapFeatureMeasuresView(View):
             "feature_id": feature_id,
             "layer": layer_name,
             "feature_score": None,
+            "polygon": polygon_data,
             "measures": measures,
         })
-
         response["Cache-Control"] = "no-store"
-
         return response
