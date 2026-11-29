@@ -1,9 +1,9 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang="cs">
 <head>
     <meta charset="UTF-8">
-    <title>Map</title>
+    <title>Mapa povodí IV. řádu a kritických drah krajiny</title>
 
     <link rel="stylesheet"
           href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -205,6 +205,42 @@
             display: block;
             height: 15px;
         }
+
+        /* KDK relative-risk legend: higher-contrast lines for basemap visibility. */
+        #kdk-legend h3 {
+            margin: 0 0 6px;
+            font-size: 15px;
+        }
+
+        #kdk-legend .legend-subtitle {
+            margin: 0 0 10px;
+            font-size: 13px;
+        }
+
+        #kdk-legend .kdk-legend-row {
+            display: grid;
+            grid-template-columns: 48px 85px minmax(0, 1fr);
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 5px;
+            font-size: 12px;
+        }
+
+        #kdk-legend .kdk-legend-row:last-child {
+            margin-bottom: 0;
+        }
+
+        #kdk-legend .kdk-legend-swatch {
+            display: flex;
+            width: 48px;
+            height: 15px;
+            align-items: center;
+        }
+
+        #kdk-legend .kdk-legend-line {
+            display: block;
+            width: 48px;
+        }
     </style>
 </head>
 
@@ -218,44 +254,44 @@
     <div id="info-panel" class="info-panel">
 
         <div class="feature-counter">
-            KDK lines in view:
-            <strong id="feature-count">Loading...</strong>
+            Linie KDK v aktuálním výřezu:
+            <strong id="feature-count">Načítání…</strong>
         </div>
 
         <div class="feature-counter">
-            PovIV_W polygons in view:
-            <strong id="polygon-count">Loading...</strong>
+            Povodí IV. řádu v aktuálním výřezu:
+            <strong id="polygon-count">Načítání…</strong>
         </div>
 
         <form id="limits-form">
             <div class="limit-field">
-                <label for="line-limit">Max. KDK lines:</label>
+                <label for="line-limit">Max. počet linií KDK:</label>
                 <input id="line-limit" type="number" min="1" step="1"
                        value="20000" required>
             </div>
 
             <div class="limit-field">
-                <label for="polygon-limit">Max. PovIV_W polygons:</label>
+                <label for="polygon-limit">Max. počet polygonů povodí:</label>
                 <input id="polygon-limit" type="number" min="1" step="1"
                        value="5000" required>
             </div>
 
-            <button type="submit">Apply limits</button>
+            <button type="submit">Použít limity</button>
             <div id="limit-error" role="alert"></div>
         </form>
 
         <div id="feature-warning">
-            Too many lines. Please zoom in.
+            Příliš mnoho linií KDK. Přibližte mapu.
         </div>
 
         <div id="polygon-loading" role="status">
             <span class="loading-spinner"
                   aria-hidden="true"></span>
-            <span>Loading PovIV_W polygons...</span>
+            <span>Načítání polygonů povodí IV. řádu…</span>
         </div>
 
         <div id="polygon-warning">
-            Too many polygons. Please zoom in.
+            Příliš mnoho polygonů. Přibližte mapu.
         </div>
 
     </div>
@@ -263,19 +299,24 @@
     <!-- Selected feature information -->
     <div id="feature-info" class="info-panel">
 
-        <h3>Selected feature</h3>
+        <h3>Vybrané povodí IV. řádu</h3>
 
         <div class="feature-detail">
-            Layer:
+            Vrstva:
             <strong id="selected-feature-layer"></strong>
         </div>
 
         <div class="feature-detail">
-            ID:
+            ID povodí:
             <strong id="selected-feature-id"></strong>
         </div>
 
-        <h4>Measures</h4>
+        <div class="feature-detail">
+            F (míra ohroženosti):
+            <strong id="selected-feature-f"></strong>
+        </div>
+
+        <h4>Opatření podle skóre</h4>
 
         <div id="measure-status" role="status"></div>
 
@@ -325,6 +366,48 @@
         </div>
     </div>
 
+    <!-- KDK relative-risk legend (display only). -->
+    <div id="kdk-legend" class="info-panel">
+        <h3>Kritické dráhy krajiny (KDK)</h3>
+        <p class="legend-subtitle">Hodnota ukazatele (relativní riziko)</p>
+
+        <div class="kdk-legend-row">
+            <span class="kdk-legend-swatch"><span class="kdk-legend-line" style="background-color: #1689b7; height: 3.5px;"></span></span>
+            <span>0,00–0,10</span>
+            <span>(1) velmi nízké</span>
+        </div>
+        <div class="kdk-legend-row">
+            <span class="kdk-legend-swatch"><span class="kdk-legend-line" style="background-color: #087ab5; height: 4px;"></span></span>
+            <span>0,10–0,20</span>
+            <span>(2) nízké</span>
+        </div>
+        <div class="kdk-legend-row">
+            <span class="kdk-legend-swatch"><span class="kdk-legend-line" style="background-color: #086caa; height: 4.5px;"></span></span>
+            <span>0,20–0,30</span>
+            <span>(3) spíše nízké</span>
+        </div>
+        <div class="kdk-legend-row">
+            <span class="kdk-legend-swatch"><span class="kdk-legend-line" style="background-color: #0a5c9f; height: 5px;"></span></span>
+            <span>0,30–0,40</span>
+            <span>(4) střední</span>
+        </div>
+        <div class="kdk-legend-row">
+            <span class="kdk-legend-swatch"><span class="kdk-legend-line" style="background-color: #104a95; height: 5.5px;"></span></span>
+            <span>0,40–0,50</span>
+            <span>(5) spíše vysoké</span>
+        </div>
+        <div class="kdk-legend-row">
+            <span class="kdk-legend-swatch"><span class="kdk-legend-line" style="background-color: #123983; height: 6px;"></span></span>
+            <span>0,50–0,60</span>
+            <span>(6) vysoké</span>
+        </div>
+        <div class="kdk-legend-row">
+            <span class="kdk-legend-swatch"><span class="kdk-legend-line" style="background-color: #102666; height: 7px;"></span></span>
+            <span>0,60–1,00</span>
+            <span>(7) velmi vysoké</span>
+        </div>
+    </div>
+
 </div>
 
 <script>
@@ -334,15 +417,22 @@
 
     // Initialize map
     const map = L.map('map', {
-        preferCanvas: true
+        preferCanvas: true,
+        zoomControl: false
     }).setView([49.8, 15.5], 8);
+
+    L.control.zoom({
+        position: 'topleft',
+        zoomInTitle: 'Přiblížit',
+        zoomOutTitle: 'Oddálit'
+    }).addTo(map);
 
     // Base map
     L.tileLayer(
         'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
         {
             maxZoom: 19,
-            attribution: '&copy; OpenStreetMap contributors',
+            attribution: '&copy; přispěvatelé OpenStreetMap',
             referrerPolicy: 'strict-origin-when-cross-origin'
         }
     ).addTo(map);
@@ -371,6 +461,9 @@
 
     const selectedFeatureId =
         document.getElementById('selected-feature-id');
+
+    const selectedFeatureF =
+        document.getElementById('selected-feature-f');
 
     const measureStatus =
         document.getElementById('measure-status');
@@ -424,7 +517,8 @@
     async function selectFeature(
         featureType,
         layerName,
-        featureId
+        featureId,
+        featureF = null
     ) {
         // Cancel previous selection request
         if (activeSelectionController) {
@@ -437,19 +531,31 @@
         // Display selected feature information
         selectedFeatureLayer.textContent = layerName;
         selectedFeatureId.textContent =
-            featureId ?? 'Unknown';
+            featureId ?? 'Neznámé';
+
+        // Display the polygon F value once in the panel header.
+        const formatF = value => (
+            value !== null && value !== undefined && value !== '' &&
+            Number.isFinite(Number(value))
+        )
+            ? Number(value).toLocaleString('cs-CZ', {
+                maximumFractionDigits: 2
+            })
+            : 'Neuvedeno';
+
+        selectedFeatureF.textContent = formatF(featureF);
 
         measureList.replaceChildren();
 
         measureStatus.textContent =
-            'Loading measures...';
+            'Načítání opatření…';
 
         featureInfo.style.display = 'block';
 
         // Check feature ID
         if (featureId == null) {
             measureStatus.textContent =
-                'Feature ID is missing.';
+                'Chybí identifikátor vybraného prvku.';
             return;
         }
 
@@ -473,16 +579,21 @@
 
             if (!Array.isArray(data.measures)) {
                 throw new Error(
-                    'Invalid measures response.'
+                    'Neplatná odpověď serveru s opatřeními.'
                 );
             }
 
             measureStatus.textContent = '';
 
+            // Fall back to the existing measures API if the GeoJSON has no F.
+            if (featureF === null || featureF === undefined) {
+                selectedFeatureF.textContent = formatF(data.measures[0]?.f);
+            }
+
             // No measures found
             if (data.measures.length === 0) {
                 measureStatus.textContent =
-                    'No measures available.';
+                    'Pro toto povodí nejsou dostupná opatření.';
                 return;
             }
 
@@ -503,13 +614,10 @@
                 // Display both the calculated and normalized scores.
                 const scoreValues = [];
                 if (measure.score !== null && measure.score !== undefined) {
-                    scoreValues.push(`score: ${measure.score}`);
+                    scoreValues.push(`skóre: ${measure.score}`);
                 }
                 if (measure.score_100 !== null && measure.score_100 !== undefined) {
-                    scoreValues.push(`score100: ${measure.score_100}`);
-                }
-                if (measure.f !== null && measure.f !== undefined) {
-                    scoreValues.push(`f: ${measure.f}`);
+                    scoreValues.push(`skóre 0–100: ${measure.score_100}`);
                 }
                 if (scoreValues.length > 0) {
                     const scoreLine = document.createElement('span');
@@ -527,13 +635,13 @@
             }
 
             console.error(
-                'Failed to load feature measures:',
+                'Nepodařilo se načíst opatření:',
                 error
             );
 
             if (activeSelectionController === controller) {
                 measureStatus.textContent =
-                    'Unable to load measures.';
+                    'Opatření se nepodařilo načíst.';
             }
         }
     }
@@ -567,40 +675,52 @@
             layer.on('click', function() {
                 selectFeature(
                     'poviv_w',
-                    'PovIV_W',
-                    feature.id
+                    'Povodí IV. řádu',
+                    feature.id,
+                    feature.properties?.mean_f
                 );
             });
         }
     }).addTo(map);
 
-    // Line layer - top (blue)
+    // KDK line categories (1–7) are calculated by the Django model.
+    // Colors and widths match the KDK legend above.
+    const kdkStyles = {
+        1: {color: '#1689b7', weight: 3.5},
+        2: {color: '#087ab5', weight: 4},
+        3: {color: '#086caa', weight: 4.5},
+        4: {color: '#0a5c9f', weight: 5},
+        5: {color: '#104a95', weight: 5.5},
+        6: {color: '#123983', weight: 6},
+        7: {color: '#102666', weight: 7}
+    };
+
+    // Line layer - top (colored according to KDK risk category)
     const kdkLayer = L.geoJSON(null, {
-        style: {
-            color: '#0066cc',
-            weight: 2,
-            opacity: 0.9
+        style: function(feature) {
+            const category = feature.properties?.f_class;
+            const lineStyle = kdkStyles[category] || {
+                color: '#777777',
+                weight: 3.5
+            };
+
+            return {
+                ...lineStyle,
+                opacity: 1
+            };
         },
 
-        interactive: true,
-
-        onEachFeature: function(feature, layer) {
-            layer.on('click', function() {
-                selectFeature(
-                    'kdk',
-                    'KDK',
-                    feature.id
-                );
-            });
-        }
+        // Display KDK lines without mouse interactions.
+        // Hover can be enabled later by switching this to true.
+        interactive: false
     }).addTo(map);
 
     // Layer visibility control
     L.control.layers(
         null,
         {
-            'PovIV_W (polygons)': polygonLayer,
-            'KDK (lines)': kdkLayer
+            'Povodí IV. řádu (polygony)': polygonLayer,
+            'KDK (linie)': kdkLayer
         },
         {
             position: 'topleft',
@@ -645,24 +765,21 @@
 
     // Keep warning messages in sync with the user's applied limits.
     function showFeatureLimitWarning(element, label, count, limit) {
-        const formattedLimit = limit.toLocaleString('en-US');
+        const formattedLimit = limit.toLocaleString('cs-CZ');
         const formattedCount = Number.isFinite(count)
-            ? count.toLocaleString('en-US')
-            : 'Unknown';
+            ? count.toLocaleString('cs-CZ')
+            : 'Neznámý počet';
+        const layerName = label === 'lines' ? 'linií KDK' : 'polygonů povodí';
 
         if (Number.isFinite(count) && count > limit) {
             element.textContent =
-                `Too many ${label} (${formattedCount}; ` +
-                `selected max. ${formattedLimit}). ` +
-                'Please zoom in or increase the limit.';
+                `Příliš mnoho ${layerName} (${formattedCount}; ` +
+                `zvolený limit: ${formattedLimit}). ` +
+                'Přibližte mapu nebo zvyšte limit.';
         } else {
-            // The server returned no geometries even though the
-            // requested count does not exceed the selected limit.
-            // Do not incorrectly claim that the user limit was exceeded.
-            const layerName = label === 'lines' ? 'KDK lines' : 'PovIV_W polygons';
             element.textContent =
-                `${layerName} could not be displayed ` +
-                `(${formattedCount} in view; selected max. ${formattedLimit}).`;
+                `Nepodařilo se zobrazit ${layerName} ` +
+                `(${formattedCount} ve výřezu; zvolený limit: ${formattedLimit}).`;
         }
 
         element.style.display = 'block';
@@ -684,7 +801,7 @@
             const count = countData.count;
 
             featureCount.textContent =
-                count.toLocaleString('en-US');
+                count.toLocaleString('cs-CZ');
 
             // Skip geometry loading if layer is disabled
             if (!map.hasLayer(kdkLayer)) {
@@ -744,12 +861,12 @@
             }
 
             console.error(
-                'Failed to load KDK:',
+                'Nepodařilo se načíst KDK:',
                 error
             );
 
             if (activeController === controller) {
-                featureCount.textContent = 'Unavailable';
+                featureCount.textContent = 'Nedostupné';
             }
         }
     }
@@ -775,7 +892,7 @@
                 polygonData.features?.length ?? 0;
 
             polygonCount.textContent =
-                count.toLocaleString('en-US');
+                count.toLocaleString('cs-CZ');
 
             // Check polygon limit
             if (polygonData.too_many) {
@@ -804,12 +921,12 @@
             }
 
             console.error(
-                'Failed to load PovIV_W:',
+                'Nepodařilo se načíst PovIV_W:',
                 error
             );
 
             if (activeController === controller) {
-                polygonCount.textContent = 'Unavailable';
+                polygonCount.textContent = 'Nedostupné';
             }
 
         } finally {
@@ -838,12 +955,12 @@
         hideFeatureInfo();
 
         // Reset counters
-        featureCount.textContent = 'Loading...';
+        featureCount.textContent = 'Načítání…';
 
         polygonCount.textContent =
             map.hasLayer(polygonLayer)
-                ? 'Loading...'
-                : 'Off';
+                ? 'Načítání…'
+                : 'Vypnuto';
 
         // Reset warnings
         featureWarning.style.display = 'none';
@@ -887,7 +1004,7 @@
             newPolygonLimit < 1
         ) {
             limitError.textContent =
-                'Enter a positive whole number for each layer.';
+                'Pro každou vrstvu zadejte kladné celé číslo.';
             limitError.style.display = 'block';
             return;
         }

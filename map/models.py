@@ -167,6 +167,40 @@ class KDK(models.Model):
         return f"{self.naz_tok or 'Unnamed'} ({self.pk})"
 
 
+    def get_f_class(self):
+        """
+        Return the KDK relative risk category (1-7).
+
+        F_KDK values are converted from the 0-100 scale
+        to the normalized 0-1 scale.
+
+        Return None for missing, invalid or out-of-range values.
+        """
+        if self.f_kdk is None:
+            return None
+
+        f_value = self.f_kdk / 100.0
+
+        if not math.isfinite(f_value) or not 0.0 <= f_value <= 1.0:
+            return None
+
+        if f_value < 0.10:
+            return 1
+        if f_value < 0.20:
+            return 2
+        if f_value < 0.30:
+            return 3
+        if f_value < 0.40:
+            return 4
+        if f_value < 0.50:
+            return 5
+        if f_value < 0.60:
+            return 6
+
+        return 7
+
+
+
 
 
 class PovIVW(models.Model):

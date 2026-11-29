@@ -48,6 +48,7 @@ class MapBoundsView(View):
 
 
 
+
 class KDKLinesView(View):
     """
     Return KDK line geometries within the map bounds.
@@ -57,6 +58,7 @@ class KDKLinesView(View):
     Database: EPSG:5514
     Output: EPSG:4326
 
+    Include F_KDK values and calculated risk categories (1-7).
     The feature limit is provided by the frontend.
     """
 
@@ -112,7 +114,7 @@ class KDKLinesView(View):
         bbox.srid = 4326
         bbox.transform(5514)
 
-        # Find intersecting lines
+        # Find intersecting KDK lines
         queryset = KDK.objects.filter(
             geom__intersects=bbox
         )
@@ -134,25 +136,27 @@ class KDKLinesView(View):
                 Transform("geom", 4326),
                 precision=6,
             )
-        ).values(
+        ).only(
             "id",
             "naz_tok",
             "arcid",
-            "geometry_json",
+            "f_kdk",
         )
 
         features = []
 
-        for record in queryset.iterator(chunk_size=500):
+        for kdk in queryset.iterator(chunk_size=500):
             features.append({
                 "type": "Feature",
-                "id": record["id"],
+                "id": kdk.pk,
                 "geometry": json.loads(
-                    record["geometry_json"]
+                    kdk.geometry_json
                 ),
                 "properties": {
-                    "naz_tok": record["naz_tok"],
-                    "arcid": record["arcid"],
+                    "naz_tok": kdk.naz_tok,
+                    "arcid": kdk.arcid,
+                    "f_kdk": kdk.f_kdk,
+                    "f_class": kdk.get_f_class(),
                 },
             })
 
