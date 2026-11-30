@@ -3,7 +3,7 @@ from django.shortcuts import get_object_or_404
 from django.utils.http import http_date
 from django.utils.timezone import now
 from django.views.generic import ListView, DetailView
-from django.views.generic.base import View
+from django.views.generic.base import View, TemplateView
 
 from .models import Group, Measure, Page, ContactPerson, BoxName
 from django.utils import translation
@@ -150,3 +150,18 @@ class ContactPersonRevealPhoneView(View):
         return JsonResponse({
             "phone": p.phone,
         })
+
+
+
+
+
+class MdescView(TemplateView):
+    template_name = "mdesc.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        data = get_object_or_404(Page, slug="mdesc")
+
+        context["title"] = data.title()
+        context["content"] = mark_safe(markdownify(data.content()))
+        return context

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block title_image %}
+    {% include 'partials/title_image.html' %}
+{%  endblock %}
+
+{% block content %}
+    <main class="home-content">
+        <h1>{{ title }}</h1>
+        {{ content }}
+    </main>
+{% endblock %}

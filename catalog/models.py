@@ -30,7 +30,7 @@ class TranslateMixin:
                     return val
         return ""
 
-class Page(models.Model):
+class Page(models.Model, TranslateMixin):
     title_cs = models.CharField(max_length=200)
     title_en = models.CharField(max_length=200)
     slug = models.SlugField(unique=True)
@@ -55,6 +55,15 @@ class Page(models.Model):
         if lang == "cs":
             return self.title_cs
         return self.title_en
+
+    def title(self):
+        return self.title_cs if get_language() == "cs" else self.title_en
+
+    def content(self):
+        lang: str = get_language()
+        if lang == "cs":
+            return self.content_cs
+        return self.content_en
 
     # def get_absolute_url(self):
     #     return reverse("page_detail", args=[self.slug])

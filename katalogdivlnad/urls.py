@@ -3,13 +3,15 @@ from django.urls import path, include
 from django.views.i18n import set_language
 
 from catalog.views import (
-    Home, MeasuresListByGroupView,
+    Home,
+    MeasuresListByGroupView,
     MeasureDetailView,
     HeroCssView,
     ContactPersonListView,
     MeasuresListByGroupAjaxView,
     ContactPersonRevealEmailView,
     ContactPersonRevealPhoneView,
+    MdescView,
 )
 
 from map.views import (
@@ -29,6 +31,7 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", Home.as_view(), name="home"),
     path("groups/", MeasuresListByGroupView.as_view(), name="groups-all"),
+    path("mdesc/", MdescView.as_view(), name="mdesc"),
     path(
         "groups/group-<int:pk>/", MeasuresListByGroupView.as_view(), name="group-filter"
     ),
