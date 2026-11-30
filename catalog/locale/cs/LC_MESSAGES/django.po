@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-01-26 12:11+0100\n"
+"POT-Creation-Date: 2026-11-30 17:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,12 +19,10 @@ msgstr ""
 "<= 4 && n % 1 == 0) ? 1: (n % 1 != 0 ) ? 2 : 3;\n"
 
 #: catalog/admin.py:225
-#| msgid "Option Name"
 msgid "Name"
 msgstr "Název volby"
 
 #: catalog/admin.py:234
-#| msgid "Contact Person"
 msgid "Contact"
 msgstr "Kotnaktní osobna"
 
@@ -32,7 +30,7 @@ msgstr "Kotnaktní osobna"
 msgid "Other"
 msgstr "Ostatní"
 
-#: catalog/forms.py:20 catalog/models.py:481
+#: catalog/forms.py:20 catalog/models.py:495
 #: catalog/templates/measure_detail.html:38
 msgid "Application potential"
 msgstr "Aplikační potenciál"
@@ -47,7 +45,7 @@ msgstr ""
 "omezené, specifické podmínky&#10;M = běžně použitelné v řadě situací&#10;L = "
 "velmi univerzální, široce aplikovatelné"
 
-#: catalog/forms.py:24 catalog/models.py:497
+#: catalog/forms.py:24 catalog/models.py:511
 #: catalog/templates/measure_detail.html:39
 msgid "Scale / extent"
 msgstr "Rozsah / velikost"
@@ -61,7 +59,7 @@ msgstr ""
 "lokální, malý zásah&#10;M = střední územní rozsah&#10;L = rozsáhlé, krajinné "
 "měřítko"
 
-#: catalog/forms.py:28 catalog/models.py:513
+#: catalog/forms.py:28 catalog/models.py:527
 #: catalog/templates/measure_detail.html:40
 msgid "Implementation complexity"
 msgstr "Náročnost realizace"
@@ -76,7 +74,7 @@ msgstr ""
 "jednoduché, nízké nároky&#10;M = střední náročnost&#10;L = složité, vysoké "
 "nároky na přípravu"
 
-#: catalog/forms.py:33 catalog/models.py:536
+#: catalog/forms.py:33 catalog/models.py:550
 #: catalog/templates/measure_detail.html:41
 msgid "Impact quantification"
 msgstr "Kvantifikace dopadu"
@@ -89,7 +87,7 @@ msgstr ""
 "Informace, do jaké míry má opatření dopad.&#10;S = malý dopad&#10;M = "
 "středně velký dopad&#10;L = velmi vysoký dopad"
 
-#: catalog/forms.py:38 catalog/models.py:552
+#: catalog/forms.py:38 catalog/models.py:566
 #: catalog/templates/measure_detail.html:42
 msgid "Impact time horizon"
 msgstr "Časový horizont dopadu"
@@ -102,587 +100,591 @@ msgstr ""
 "Udává, kdy se projeví hlavní přínosy opatření.&#10;S = rychlý, krátkodobý "
 "účinek&#10;M = střednědobý účinek&#10;L = dlouhodobý účinek"
 
-#: catalog/models.py:45
+#: catalog/models.py:50
 msgid "Page"
 msgstr "Stránka"
 
-#: catalog/models.py:46
+#: catalog/models.py:51
 msgid "Pages"
 msgstr "Stránky"
 
-#: catalog/models.py:64
+#: catalog/models.py:78
 msgid "Group Name (Czech)"
 msgstr "Pojmenování skupiny (Česky)"
 
-#: catalog/models.py:69
+#: catalog/models.py:83
 msgid "Group Name (English)"
 msgstr "Pojmenování skupiny (Anglicky)"
 
-#: catalog/models.py:84
+#: catalog/models.py:98
 msgid "The Czech and English group name must be different."
 msgstr "České i anglické pojmenování skupiny musí být odlišné"
 
-#: catalog/models.py:93 catalog/models.py:422
+#: catalog/models.py:107 catalog/models.py:436
 #: catalog/templates/measure_detail.html:24
 msgid "Group"
 msgstr "Skupina"
 
-#: catalog/models.py:94
+#: catalog/models.py:108
 msgid "Groups"
 msgstr "Skupiny"
 
-#: catalog/models.py:107
+#: catalog/models.py:121
 msgid "Advantage (Czech)"
 msgstr "Výhoda (Česky)"
 
-#: catalog/models.py:112
+#: catalog/models.py:126
 msgid "Advantage (English)"
 msgstr "Výhoda (Anglicky)"
 
-#: catalog/models.py:124
+#: catalog/models.py:138
 msgid "The names for the Czech and English advantages must be different."
 msgstr "České i anglické výhody musí být odlišné"
 
-#: catalog/models.py:129
+#: catalog/models.py:143
 msgid "Advantage"
 msgstr "Výhoda"
 
-#: catalog/models.py:130 catalog/models.py:450
+#: catalog/models.py:144 catalog/models.py:464
 #: catalog/templates/measure_detail.html:30
 msgid "Advantages"
 msgstr "Výhody"
 
-#: catalog/models.py:144
+#: catalog/models.py:158
 msgid "Disadvantage (Czech)"
 msgstr "Nevýhoda (Česky)"
 
-#: catalog/models.py:149
+#: catalog/models.py:163
 msgid "Disadvantage (English)"
 msgstr "Nevýhoda (Anglicky)"
 
-#: catalog/models.py:162
+#: catalog/models.py:176
 msgid "The names for the Czech and English disadvantages must be different."
 msgstr "České i anglické nevýhody musí být odlišné"
 
-#: catalog/models.py:168
+#: catalog/models.py:182
 msgid "Disadvantage"
 msgstr "Nevýhoda"
 
-#: catalog/models.py:169 catalog/models.py:453
+#: catalog/models.py:183 catalog/models.py:467
 #: catalog/templates/measure_detail.html:31
 msgid "Disadvantages"
 msgstr "Nevýhody"
 
-#: catalog/models.py:183
+#: catalog/models.py:197
 #, fuzzy
 #| msgid "Option (Czech)"
 msgid "Option name (Czech)"
 msgstr "Volba (Česky)"
 
-#: catalog/models.py:188
+#: catalog/models.py:202
 #, fuzzy
 #| msgid "Option (English)"
 msgid "Option name (English)"
 msgstr "Volba (Anglicky)"
 
-#: catalog/models.py:203
+#: catalog/models.py:217
 msgid "The option names for Czech and English must be different."
 msgstr "České i anglické výhody musí být odlišné"
 
-#: catalog/models.py:208
+#: catalog/models.py:222
 #, fuzzy
 #| msgid "Option Name"
 msgid "Option name"
 msgstr "Název volby"
 
-#: catalog/models.py:209
+#: catalog/models.py:223
 #, fuzzy
 #| msgid "Option Name"
 msgid "Option names"
 msgstr "Název volby"
 
-#: catalog/models.py:223
+#: catalog/models.py:237
 msgid "Option Name"
 msgstr "Název volby"
 
-#: catalog/models.py:227
+#: catalog/models.py:241
 msgid "Option (Czech)"
 msgstr "Volba (Česky)"
 
-#: catalog/models.py:230
+#: catalog/models.py:244
 msgid "Option (English)"
 msgstr "Volba (Anglicky)"
 
-#: catalog/models.py:233
+#: catalog/models.py:247
 msgid "Order"
 msgstr "Pořadí"
 
-#: catalog/models.py:237 catalog/models.py:443 catalog/models.py:898
-#: catalog/models.py:976
+#: catalog/models.py:251 catalog/models.py:457 catalog/models.py:959
+#: catalog/models.py:1037
 msgid "Description (Czech)"
 msgstr "Popis (Česky)"
 
-#: catalog/models.py:242 catalog/models.py:446 catalog/models.py:899
-#: catalog/models.py:977
+#: catalog/models.py:256 catalog/models.py:460 catalog/models.py:960
+#: catalog/models.py:1038
 msgid "Description (English)"
 msgstr "Popis (Anglicky)"
 
-#: catalog/models.py:251
+#: catalog/models.py:265
 msgid "The Czech and English option names must be different."
 msgstr "České i anglické názvy voleb musí být odlišné"
 
-#: catalog/models.py:260 catalog/models.py:759
+#: catalog/models.py:274 catalog/models.py:820
 msgid "The Czech and English descriptions must be different."
 msgstr "České i anglické popisy musí být odlišné"
 
-#: catalog/models.py:272
+#: catalog/models.py:286
 msgid "Option"
 msgstr "Popis"
 
-#: catalog/models.py:273
+#: catalog/models.py:287
 msgid "Options"
 msgstr "Popisy"
 
-#: catalog/models.py:293
+#: catalog/models.py:307
 msgid "Impact Category (Czech)"
 msgstr "Kategorie dopadu (Česky)"
 
-#: catalog/models.py:296
+#: catalog/models.py:310
 msgid "Impact Category (English)"
 msgstr "Kategorie dopadu (Anglicky)"
 
-#: catalog/models.py:306
+#: catalog/models.py:320
 #, fuzzy
 #| msgid "Impact Category"
 msgid "Impact category"
 msgstr "Kategorie dopadu"
 
-#: catalog/models.py:307
+#: catalog/models.py:321
 #, fuzzy
 #| msgid "Impact Category"
 msgid "Impact categories"
 msgstr "Kategorie dopadu"
 
-#: catalog/models.py:318
+#: catalog/models.py:332
 msgid "Impact Category"
 msgstr "Kategorie dopadu"
 
-#: catalog/models.py:321
+#: catalog/models.py:335
 msgid "Impact detail (Czech)"
 msgstr "Dopady (Česky)"
 
-#: catalog/models.py:324
+#: catalog/models.py:338
 msgid "Impact detail (English)"
 msgstr "Dopady (Anglicky)"
 
-#: catalog/models.py:334
+#: catalog/models.py:348
 msgid "Impact detail"
 msgstr "Dopady"
 
-#: catalog/models.py:335
+#: catalog/models.py:349
 msgid "Impact details"
 msgstr "Dopady"
 
-#: catalog/models.py:346 catalog/models.py:357
+#: catalog/models.py:360 catalog/models.py:371
 #: catalog/templates/measure_detail.html:174
 msgid "Reference"
 msgstr "Reference"
 
-#: catalog/models.py:350 catalog/models.py:900
+#: catalog/models.py:364 catalog/models.py:961
 msgid "URL"
 msgstr "URL"
 
-#: catalog/models.py:358 catalog/models.py:658
+#: catalog/models.py:372 catalog/models.py:672
 msgid "References"
 msgstr "Reference"
 
-#: catalog/models.py:365
+#: catalog/models.py:379
 msgid "Title Before Name"
 msgstr "Titul před jménem"
 
-#: catalog/models.py:371
+#: catalog/models.py:385
 msgid "First Name"
 msgstr "Křestní jméno"
 
-#: catalog/models.py:373
+#: catalog/models.py:387
 #, fuzzy
 #| msgid "Option Name"
 msgid "Last Name"
 msgstr "Název volby"
 
-#: catalog/models.py:377
+#: catalog/models.py:391
 msgid "Title After Name"
 msgstr "Titul za jménem"
 
-#: catalog/models.py:381
+#: catalog/models.py:395
 #, fuzzy
 #| msgid "Option (Czech)"
 msgid "Expertise (Czech)"
 msgstr "Volba (Česky)"
 
-#: catalog/models.py:382
+#: catalog/models.py:396
 #, fuzzy
 #| msgid "Option (English)"
 msgid "Expertise (English)"
 msgstr "Volba (Anglicky)"
 
-#: catalog/models.py:384
+#: catalog/models.py:398
 msgid "Email"
 msgstr "Email"
 
-#: catalog/models.py:387
+#: catalog/models.py:401
 msgid "Phone"
 msgstr "Telefon"
 
-#: catalog/models.py:410
+#: catalog/models.py:424
 msgid "Contact Person"
 msgstr "Kotnaktní osobna"
 
-#: catalog/models.py:411
+#: catalog/models.py:425
 msgid "Contact Persons"
 msgstr "Kontaktní osoby"
 
-#: catalog/models.py:416
+#: catalog/models.py:430
 msgid "Small"
 msgstr "Malý"
 
-#: catalog/models.py:417
+#: catalog/models.py:431
 msgid "Medium"
 msgstr "Střední"
 
-#: catalog/models.py:418
+#: catalog/models.py:432
 msgid "Large"
 msgstr "Velký"
 
-#: catalog/models.py:428
+#: catalog/models.py:442
 msgid "Measure name (Czech)"
 msgstr "Opatření (Česky)"
 
-#: catalog/models.py:431
+#: catalog/models.py:445
 msgid "Measure name (English)"
 msgstr "Opatření (Anglicky)"
 
-#: catalog/models.py:433
+#: catalog/models.py:447
 msgid "Code"
 msgstr "Kód opatření"
 
-#: catalog/models.py:436
+#: catalog/models.py:450
 msgid "Abstract (Czech)"
 msgstr "Shrnutí (Česky)"
 
-#: catalog/models.py:439
+#: catalog/models.py:453
 msgid "Abstract (English)"
 msgstr "Shrnutí (Anglicky)"
 
-#: catalog/models.py:459 catalog/templates/measure_detail.html:33
+#: catalog/models.py:473 catalog/templates/measure_detail.html:33
 msgid "Environmental compartment"
 msgstr "Složka ŽP"
 
-#: catalog/models.py:467 catalog/templates/measure_detail.html:34
+#: catalog/models.py:481 catalog/templates/measure_detail.html:34
 msgid "Environmental compartment (overlap)"
 msgstr "Složka ŽP (přesah)"
 
-#: catalog/models.py:474
+#: catalog/models.py:488
 msgid "Environmental compartment (overlap) - note"
 msgstr "Složka ŽP (přesahu - poznámka"
 
-#: catalog/models.py:492
+#: catalog/models.py:506
 msgid "Application potential scale"
 msgstr "Aplikační potenciál"
 
-#: catalog/models.py:508
+#: catalog/models.py:522
 #, fuzzy
 #| msgid "Scale / extent"
 msgid "Scale / extent - scale"
 msgstr "Rozsah / velikost"
 
-#: catalog/models.py:524
+#: catalog/models.py:538
 #, fuzzy
 #| msgid "Implementation complexity"
 msgid "Implementation complexity - scale"
 msgstr "Náročnost realizace"
 
-#: catalog/models.py:528
+#: catalog/models.py:542
 msgid "Conditions of implementation (Czech)"
 msgstr "Podmínky implementace (Česky)"
 
-#: catalog/models.py:531
+#: catalog/models.py:545
 msgid "Conditions of implementation (English)"
 msgstr "Podmínky implementace (Anglicky)"
 
-#: catalog/models.py:547
+#: catalog/models.py:561
 #, fuzzy
 #| msgid "Impact quantification"
 msgid "Impact quantification - scale"
 msgstr "Kvantifikace dopadu"
 
-#: catalog/models.py:563
+#: catalog/models.py:577
 #, fuzzy
 #| msgid "Impact time horizon"
 msgid "Impact time horizon - scale"
 msgstr "Časový horizont dopadu"
 
-#: catalog/models.py:567
+#: catalog/models.py:581
 msgid "Interconnection"
 msgstr "Návaznost"
 
-#: catalog/models.py:572
+#: catalog/models.py:586
 msgid "Conflicts"
 msgstr "Střet"
 
-#: catalog/models.py:579
+#: catalog/models.py:593
 #, fuzzy
 #| msgid "Other conflicts"
 msgid "Other conflicts (Czech)"
 msgstr "Jiné střety"
 
-#: catalog/models.py:583
+#: catalog/models.py:597
 #, fuzzy
 #| msgid "Other conflicts"
 msgid "Other conflicts (English)"
 msgstr "Jiné střety"
 
-#: catalog/models.py:588
+#: catalog/models.py:602
 msgid "Impact categories of climate change"
 msgstr "Kategorie dopadu změny klimatu"
 
-#: catalog/models.py:596
+#: catalog/models.py:610
 msgid "Secondary impact categories of climate change"
 msgstr "Vedlejší kategorie dopadu změny klimatu"
 
-#: catalog/models.py:601
+#: catalog/models.py:615
 msgid "Impact categories of climate change - note (Czech)"
 msgstr "Vedlejší kategorie dopadu změny klimatu - poznámka (Česky)"
 
-#: catalog/models.py:606
+#: catalog/models.py:620
 msgid "Impact categories of climate change - note (English)"
 msgstr "Vedlejší kategorie dopadu změny klimatu - poznámka (Česky)"
 
-#: catalog/models.py:613
+#: catalog/models.py:627
 msgid "Sustainable Development Goals (SDG)"
 msgstr "Cíle udržitelného rozvoje (SDG)"
 
-#: catalog/models.py:621
+#: catalog/models.py:635
 msgid "Pre-project preparation"
 msgstr "Předprojektová příprava"
 
-#: catalog/models.py:628
+#: catalog/models.py:642
 #, fuzzy
 #| msgid "Price (CZK)"
 msgid "Price (CZK) - From"
 msgstr "Cena (CZK)"
 
-#: catalog/models.py:631
+#: catalog/models.py:645
 #, fuzzy
 #| msgid "Price (CZK)"
 msgid "Price (CZK) - To"
 msgstr "Cena (CZK)"
 
-#: catalog/models.py:634
+#: catalog/models.py:648
 #, fuzzy
 #| msgid "Price (Euro)"
 msgid "Price (Euro) - From"
 msgstr "Cena (EUR)"
 
-#: catalog/models.py:637
+#: catalog/models.py:651
 #, fuzzy
 #| msgid "Price (Euro)"
 msgid "Price (Euro) - To"
 msgstr "Cena (EUR)"
 
-#: catalog/models.py:642
+#: catalog/models.py:656
 msgid "Unit"
 msgstr "Jednotka"
 
-#: catalog/models.py:650
+#: catalog/models.py:664
 msgid "Comment (cs)"
 msgstr "Komentář (Česky)"
 
-#: catalog/models.py:653
+#: catalog/models.py:667
 msgid "Comment (en)"
 msgstr "Komentář (Anglicky)"
 
-#: catalog/models.py:665 catalog/templates/measure_detail.html:179
+#: catalog/models.py:679 catalog/templates/measure_detail.html:179
 msgid "Contact person"
 msgstr "Kontaktní osoba"
 
-#: catalog/models.py:673 catalog/models.py:828
+#: catalog/models.py:687 catalog/models.py:889
 msgid "Original Image"
 msgstr "Obrázek"
 
-#: catalog/models.py:716
+#: catalog/models.py:730
 #, fuzzy
 #| msgid "Abstract (Czech)"
 msgid "History (Czech)"
 msgstr "Shrnutí (Česky)"
 
-#: catalog/models.py:722
+#: catalog/models.py:736
 #, fuzzy
 #| msgid "Abstract (English)"
 msgid "History (English)"
 msgstr "Shrnutí (Anglicky)"
 
-#: catalog/models.py:729
+#: catalog/models.py:743
 msgid "Dzes"
 msgstr "Dzes"
 
-#: catalog/models.py:734
+#: catalog/models.py:748
 msgid "PPh"
 msgstr "PPH"
 
-#: catalog/models.py:739
+#: catalog/models.py:753
 msgid "Nature restoration law"
 msgstr "Národní plán obnovy přírody"
 
-#: catalog/models.py:743
+#: catalog/models.py:757
 msgid "Invasive species issue (cs)"
 msgstr "Problematika invazních druhů (cs)"
 
-#: catalog/models.py:749
+#: catalog/models.py:763
 msgid "Invasive species issue (en)"
 msgstr "Problematika invazních druhů (en)"
 
-#: catalog/models.py:805 catalog/models.py:895
+#: catalog/models.py:769
+msgid "F-score"
+msgstr ""
+
+#: catalog/models.py:866 catalog/models.py:956
 msgid "Measure"
 msgstr "Opatření"
 
-#: catalog/models.py:806 catalog/templates/contacts.html:43
+#: catalog/models.py:867 catalog/templates/contacts.html:43
 msgid "Measures"
 msgstr "Opatření"
 
-#: catalog/models.py:824
+#: catalog/models.py:885
 #, fuzzy
 #| msgid "Measure"
 msgid "Related Measure"
 msgstr "Opatření"
 
-#: catalog/models.py:843
+#: catalog/models.py:904
 #, fuzzy
 #| msgid "Option (Czech)"
 msgid "Caption (Czech)"
 msgstr "Volba (Česky)"
 
-#: catalog/models.py:847
+#: catalog/models.py:908
 #, fuzzy
 #| msgid "Option (English)"
 msgid "Caption (English)"
 msgstr "Volba (Anglicky)"
 
-#: catalog/models.py:853
+#: catalog/models.py:914
 msgid "Author"
 msgstr "Autor"
 
-#: catalog/models.py:858
+#: catalog/models.py:919
 msgid "License"
 msgstr "Licence"
 
-#: catalog/models.py:862
+#: catalog/models.py:923
 msgid "License URL"
 msgstr "Licence URL"
 
-#: catalog/models.py:879
+#: catalog/models.py:940
 #, fuzzy
 #| msgid "Measure"
 msgid "Measure Image"
 msgstr "Opatření obrázek"
 
-#: catalog/models.py:880
+#: catalog/models.py:941
 #, fuzzy
 #| msgid "Measures"
 msgid "Measure Images"
 msgstr "Opatření obrázky"
 
-#: catalog/models.py:886
+#: catalog/models.py:947
 msgid "in the Czech Republic"
 msgstr "v Česku"
 
-#: catalog/models.py:887
+#: catalog/models.py:948
 msgid "abroad"
 msgstr "V zahraničí"
 
-#: catalog/models.py:890
+#: catalog/models.py:951
 msgid "within DIVILAND"
 msgstr "v rámci projektu Divland"
 
-#: catalog/models.py:897 catalog/templates/measure_detail.html:196
+#: catalog/models.py:958 catalog/templates/measure_detail.html:196
 msgid "Example name"
 msgstr "Název příkladu"
 
-#: catalog/models.py:902 catalog/templates/measure_detail.html:199
+#: catalog/models.py:963 catalog/templates/measure_detail.html:199
 msgid "Location"
 msgstr "Lokace"
 
-#: catalog/models.py:906
+#: catalog/models.py:967
 msgid "Implemented (example)"
 msgstr "Realizováno (příklad)"
 
-#: catalog/models.py:907
+#: catalog/models.py:968
 msgid "Implemented (examples)"
 msgstr "Realizováno (Příklady)"
 
-#: catalog/models.py:916
+#: catalog/models.py:977
 #, fuzzy
 #| msgid "Code"
 msgid "Code DZES"
 msgstr "Kód opatření"
 
-#: catalog/models.py:917 catalog/models.py:936 catalog/models.py:955
-#: catalog/models.py:974
+#: catalog/models.py:978 catalog/models.py:997 catalog/models.py:1016
+#: catalog/models.py:1035
 #, fuzzy
 #| msgid "Group Name (Czech)"
 msgid "Name (Czech)"
 msgstr "Pojmenování skupiny (Česky)"
 
-#: catalog/models.py:918 catalog/models.py:937 catalog/models.py:956
-#: catalog/models.py:975
+#: catalog/models.py:979 catalog/models.py:998 catalog/models.py:1017
+#: catalog/models.py:1036
 #, fuzzy
 #| msgid "Group Name (English)"
 msgid "Name (English)"
 msgstr "Pojmenování skupiny (Anglicky)"
 
-#: catalog/models.py:919 catalog/models.py:938 catalog/models.py:957
+#: catalog/models.py:980 catalog/models.py:999 catalog/models.py:1018
 #, fuzzy
 #| msgid "Option (Czech)"
 msgid "URL (Czech)"
 msgstr "URL (Česky)"
 
-#: catalog/models.py:920 catalog/models.py:939 catalog/models.py:958
+#: catalog/models.py:981 catalog/models.py:1000 catalog/models.py:1019
 #, fuzzy
 #| msgid "Option (English)"
 msgid "URL (English)"
 msgstr "URL (Anglicky)"
 
-#: catalog/models.py:935
+#: catalog/models.py:996
 #, fuzzy
 #| msgid "Code"
 msgid "Code PPH"
 msgstr "Kód opatření"
 
-#: catalog/models.py:954
+#: catalog/models.py:1015
 #, fuzzy
 #| msgid "Code"
 msgid "Code NPOP"
 msgstr "Kód opatření"
 
-#: catalog/models.py:968
+#: catalog/models.py:1029
 msgid "Nature Restoration Law"
 msgstr "Národní plán obnovy přírody"
 
-#: catalog/models.py:969
+#: catalog/models.py:1030
 msgid "Nature Restoration Laws"
 msgstr "Národní plán obnovy přírody"
 
-#: catalog/models.py:973
+#: catalog/models.py:1034
 msgid "Box number"
 msgstr "Číslo volby"
 
-#: catalog/models.py:980
+#: catalog/models.py:1041
 #, fuzzy
 #| msgid "Option Name"
 msgid "Box name"
 msgstr "Název volby"
 
-#: catalog/models.py:981
+#: catalog/models.py:1042
 #, fuzzy
 #| msgid "Option Name"
 msgid "Box names"
@@ -693,7 +695,6 @@ msgid "DIVLAND Catalogue"
 msgstr "Katalog DIVLAND"
 
 #: catalog/templates/contacts.html:12
-#| msgid "Catalogue"
 msgid "Catalog authors"
 msgstr "Autorský tým katalogu"
 
@@ -702,7 +703,10 @@ msgid ""
 "The catalog was created by the Faculty of Environmental Sciences at the "
 "University of Life Sciences in Prague. If you have any questions or comments "
 "about the catalog, please contact us"
-msgstr "Autorem katalogu je Fakulta životního prostředí České Zemědělské university v Praze. V případě jakéhokoliv dotazu či připomínky nás neváhejte kontaktovat."
+msgstr ""
+"Autorem katalogu je Fakulta životního prostředí České Zemědělské university "
+"v Praze. V případě jakéhokoliv dotazu či připomínky nás neváhejte "
+"kontaktovat."
 
 #: catalog/templates/contacts.html:15
 msgid "Specialists for specific measures"
@@ -712,7 +716,9 @@ msgstr "Specialisté opatření"
 msgid ""
 "Below are the contact details for specialists who can provide you with more "
 "detailed information about individual measures."
-msgstr "Níže jsou uvedené kontakty na specialisty, kteří Vám pomohou s bližšími informacemi o jednotlivých opatření."
+msgstr ""
+"Níže jsou uvedené kontakty na specialisty, kteří Vám pomohou s bližšími "
+"informacemi o jednotlivých opatření."
 
 #: catalog/templates/contacts.html:31
 msgid "Show email address"
@@ -788,6 +794,10 @@ msgstr "Katalog"
 #| msgid "Contact Person"
 msgid "Kontakty"
 msgstr "Kotnaktní osobna"
+
+#: catalog/templates/partials/header.html:26
+msgid "Map"
+msgstr "Mapa"
 
 #~ msgid "Expertise"
 #~ msgstr "Odborná znalost"
