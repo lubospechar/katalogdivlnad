@@ -30,7 +30,7 @@ from django.conf.urls.static import static
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", Home.as_view(), name="home"),
-    path("groups/", MeasuresListByGroupView.as_view(), name="groups-all"),
+    path("katalog/", MeasuresListByGroupView.as_view(), name="groups-all"),
     path("mdesc/", MdescView.as_view(), name="mdesc"),
     path(
         "groups/group-<int:pk>/", MeasuresListByGroupView.as_view(), name="group-filter"
@@ -81,5 +81,5 @@ urlpatterns += [
     path("map/polygons/", PovIVWPolygonsView.as_view(), name="map_polygons",),
 ]
 
-if settings.DEBUG and settings.ENVIRONMENT == 'local':
+if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

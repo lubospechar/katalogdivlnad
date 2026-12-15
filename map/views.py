@@ -18,20 +18,15 @@ from django.db.models.functions import Abs
 
 logger = logging.getLogger("map.bounds")
 
+
+from django.http import JsonResponse
+from django.views import View
+
+from .models import KDK, PovIVW
+
 class MapView(TemplateView):
     template_name = "map/map.html"
 
-
-
-POVIVW_F_LABELS = {
-    1: "velmi nízká",
-    2: "nízká",
-    3: "spíše nízká",
-    4: "střední",
-    5: "spíše vysoká",
-    6: "vysoká",
-    7: "velmi vysoká",
-}
 
 KDK_F_LABELS = {
     1: "velmi nízké",
@@ -42,13 +37,6 @@ KDK_F_LABELS = {
     6: "vysoké",
     7: "velmi vysoké",
 }
-
-
-from django.http import JsonResponse
-from django.views import View
-
-from .models import KDK, PovIVW
-
 
 POVIVW_F_LABELS = {
     1: "velmi nízká",
@@ -417,6 +405,7 @@ class PovIVWPolygonsView(View):
 
 
 
+
 class MapFeatureMeasuresView(View):
     """
     Return polygon details and its 10 best measures in one HTTP response.
@@ -443,7 +432,15 @@ class MapFeatureMeasuresView(View):
             try:
                 polygon = (
                     PovIVW.objects
-                    .only("id", "chp_4", "mean_f")
+                    .only(
+                        "id",
+                        "chp_4",
+                        "mean_f",
+                        "mean_w_skl",
+                        "mean_w_lan",
+                        "mean_w_cn",
+                        "w_conn",
+                    )
                     .get(pk=feature_id)
                 )
             except PovIVW.DoesNotExist:
@@ -455,7 +452,8 @@ class MapFeatureMeasuresView(View):
             layer_name = "PovIV_W"
             f_class = polygon.get_f_class()
 
-            # Same detail structure as PovIVWHoverView.
+            # Same detail structure as PovIVWHoverView,
+            # extended with the four W parameters.
             polygon_data = {
                 "id": polygon.pk,
                 "chp_4": polygon.chp_4,
@@ -466,6 +464,28 @@ class MapFeatureMeasuresView(View):
                 ),
                 "f_class": f_class,
                 "f_class_label": POVIVW_F_LABELS.get(f_class),
+                "w": {
+                    "slope": (
+                        round(polygon.mean_w_skl, 2)
+                        if polygon.mean_w_skl is not None
+                        else None
+                    ),
+                    "landuse": (
+                        round(polygon.mean_w_lan, 2)
+                        if polygon.mean_w_lan is not None
+                        else None
+                    ),
+                    "cn": (
+                        round(polygon.mean_w_cn, 2)
+                        if polygon.mean_w_cn is not None
+                        else None
+                    ),
+                    "connectivity": (
+                        round(polygon.w_conn, 2)
+                        if polygon.w_conn is not None
+                        else None
+                    ),
+                },
             }
 
             scores = (
@@ -506,5 +526,6 @@ class MapFeatureMeasuresView(View):
             "polygon": polygon_data,
             "measures": measures,
         })
+
         response["Cache-Control"] = "no-store"
         return response
