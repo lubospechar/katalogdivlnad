@@ -177,6 +177,44 @@
             font-size: 12px;
         }
 
+        /* W parameters displayed in the selected polygon panel. */
+        #w-parameters h4 span {
+            font-size: 12px;
+            font-weight: normal;
+        }
+
+        .w-row {
+            display: grid;
+            grid-template-columns: 90px 42px minmax(0, 1fr);
+            gap: 8px;
+            align-items: center;
+            margin: 7px 0;
+        }
+
+        .w-label {
+            font-weight: 600;
+        }
+
+        .w-value {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .w-track {
+            height: 10px;
+            overflow: hidden;
+            border-radius: 5px;
+            background: #e5e7eb;
+        }
+
+        .w-fill {
+            width: 0;
+            height: 100%;
+            border-radius: inherit;
+            background: #0b74e5;
+            transition: width 0.2s ease;
+        }
+
         /* F-factor legend: 7 risk classes from the reference map. */
         #f-legend h3 {
             margin: 0 0 6px;
@@ -372,6 +410,43 @@
             <strong id="selected-feature-category"></strong>
         </div>
 
+        <section id="w-parameters" hidden aria-label="Parametry W povodí">
+            <h4>Parametry w <span>(význam faktorů v povodí)</span></h4>
+
+            <div class="w-row">
+                <span class="w-label">sklonu</span>
+                <span class="w-value" id="w-slope-value">–</span>
+                <div class="w-track" id="w-slope-bar" role="progressbar"
+                     aria-label="Význam sklonu" aria-valuemin="0" aria-valuemax="1">
+                    <div class="w-fill" id="w-slope-fill"></div>
+                </div>
+            </div>
+            <div class="w-row">
+                <span class="w-label">land use</span>
+                <span class="w-value" id="w-landuse-value">–</span>
+                <div class="w-track" id="w-landuse-bar" role="progressbar"
+                     aria-label="Význam využití území" aria-valuemin="0" aria-valuemax="1">
+                    <div class="w-fill" id="w-landuse-fill"></div>
+                </div>
+            </div>
+            <div class="w-row">
+                <span class="w-label">CN</span>
+                <span class="w-value" id="w-cn-value">–</span>
+                <div class="w-track" id="w-cn-bar" role="progressbar"
+                     aria-label="Význam CN" aria-valuemin="0" aria-valuemax="1">
+                    <div class="w-fill" id="w-cn-fill"></div>
+                </div>
+            </div>
+            <div class="w-row">
+                <span class="w-label">konektivity</span>
+                <span class="w-value" id="w-connectivity-value">–</span>
+                <div class="w-track" id="w-connectivity-bar" role="progressbar"
+                     aria-label="Význam konektivity" aria-valuemin="0" aria-valuemax="1">
+                    <div class="w-fill" id="w-connectivity-fill"></div>
+                </div>
+            </div>
+        </section>
+
         <h4>Opatření podle skóre</h4>
 
         <div id="measure-status" role="status"></div>
@@ -524,6 +599,63 @@
     const selectedFeatureCategory =
         document.getElementById('selected-feature-category');
 
+    const wParameters = document.getElementById('w-parameters');
+    const wFields = {
+        slope: {
+            value: document.getElementById('w-slope-value'),
+            bar: document.getElementById('w-slope-bar'),
+            fill: document.getElementById('w-slope-fill')
+        },
+        landuse: {
+            value: document.getElementById('w-landuse-value'),
+            bar: document.getElementById('w-landuse-bar'),
+            fill: document.getElementById('w-landuse-fill')
+        },
+        cn: {
+            value: document.getElementById('w-cn-value'),
+            bar: document.getElementById('w-cn-bar'),
+            fill: document.getElementById('w-cn-fill')
+        },
+        connectivity: {
+            value: document.getElementById('w-connectivity-value'),
+            bar: document.getElementById('w-connectivity-bar'),
+            fill: document.getElementById('w-connectivity-fill')
+        }
+    };
+
+    function updateWParameters(w) {
+        if (!w || typeof w !== 'object') {
+            wParameters.hidden = true;
+            return;
+        }
+
+        for (const [key, elements] of Object.entries(wFields)) {
+            const rawValue = w[key];
+            const valid = rawValue !== null && rawValue !== undefined &&
+                rawValue !== '' && Number.isFinite(Number(rawValue));
+
+            if (!valid) {
+                elements.value.textContent = '–';
+                elements.fill.style.width = '0%';
+                elements.bar.removeAttribute('aria-valuenow');
+                elements.bar.setAttribute('aria-valuetext', 'Neuvedeno');
+                continue;
+            }
+
+            const value = Number(rawValue);
+            const fraction = Math.max(0, Math.min(1, value));
+            elements.value.textContent = value.toLocaleString('cs-CZ', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            elements.fill.style.width = `${fraction * 100}%`;
+            elements.bar.setAttribute('aria-valuenow', String(fraction));
+            elements.bar.removeAttribute('aria-valuetext');
+        }
+
+        wParameters.hidden = false;
+    }
+
     const measureStatus =
         document.getElementById('measure-status');
 
@@ -568,6 +700,7 @@
         }
 
         featureInfo.style.display = 'none';
+        wParameters.hidden = true;
         measureList.replaceChildren();
         measureStatus.textContent = '';
     }
@@ -585,6 +718,7 @@
         selectedFeatureChp.textContent = 'Načítání…';
         selectedFeatureF.textContent = 'Načítání…';
         selectedFeatureCategory.textContent = 'Načítání…';
+        wParameters.hidden = true;
         measureList.replaceChildren();
         measureStatus.textContent = 'Načítání opatření…';
         featureInfo.style.display = 'block';
@@ -615,6 +749,9 @@
             selectedFeatureCategory.textContent = polygon.f_class == null
                 ? 'Neuvedeno'
                 : `${polygon.f_class} – ${polygon.f_class_label || 'bez popisu'}`;
+
+            // W values come from the same click response as the recommended measures.
+            updateWParameters(polygon.w);
 
             // Reuse the click response for future mouseovers of this polygon.
             hoverCache.set(`poviv_w:${featureId}`, polygon);
@@ -659,6 +796,7 @@
                 selectedFeatureChp.textContent = 'Nedostupné';
                 selectedFeatureF.textContent = 'Nedostupné';
                 selectedFeatureCategory.textContent = 'Nedostupné';
+                wParameters.hidden = true;
                 measureStatus.textContent = 'Údaje se nepodařilo načíst.';
             }
         }

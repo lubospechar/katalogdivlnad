@@ -55,6 +55,9 @@ class MeasuresListByGroupView(ListView):
         group_id = self.kwargs.get("pk")
         context["selected_group"] = None
         context["filter_form"] = FilterForm(self.request.GET or None)
+        data = get_object_or_404(Page, slug="katalog")
+        context["title"] = data.title()
+        context["content"] = mark_safe(markdownify(data.content()))
 
         if group_id:
             context["selected_group"] = get_object_or_404(Group, pk=group_id)
