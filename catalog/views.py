@@ -5,7 +5,7 @@ from django.utils.timezone import now
 from django.views.generic import ListView, DetailView
 from django.views.generic.base import View, TemplateView
 
-from .models import Group, Measure, Page, ContactPerson, BoxName
+from .models import Group, Measure, Page, ContactPerson, BoxName, MethodFile
 from django.utils import translation
 from markdownx.utils import markdownify
 from django.utils.safestring import mark_safe
@@ -175,8 +175,11 @@ class MethodView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        data = get_object_or_404(Page, slug="mdesc")
+        data = get_object_or_404(Page, slug="method")
+
+        files = MethodFile.objects.all()
 
         context["title"] = data.title()
         context["content"] = mark_safe(markdownify(data.content()))
+        context["files"] = files
         return context

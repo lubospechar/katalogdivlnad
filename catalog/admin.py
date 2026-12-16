@@ -18,7 +18,13 @@ from .models import (
     Dzes,
     Pph,
     NatureRestorationLaw, BoxName,
+    MethodFile,
 )
+
+@admin.register(MethodFile)
+class MethodFile(admin.ModelAdmin):
+    list_display = ("file", "short_description_cs", "short_description_en")
+
 
 @admin.register(Page)
 class PageAdmin(admin.ModelAdmin):

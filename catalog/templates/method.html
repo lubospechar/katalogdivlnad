@@ -9,6 +9,13 @@
     <main class="home-content">
         <h1>{{ title }}</h1>
         {{ content }}
-         <a href="{% url 'map' %}"><img class="maplink" src="{% static 'catalog/img/map.jpg' %}" alt="Map"></a>
+        {% if files %}
+            <h2>{% trans "Downloads" %}</h2>
+            <ul>
+                {% for file in files %}
+                    <li><a href="{{ file.file.url }}">{{ file.short_description }}</a></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
     </main>
 {% endblock %}

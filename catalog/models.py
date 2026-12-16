@@ -1048,3 +1048,18 @@ class BoxName(models.Model, TranslateMixin):
     @property
     def description(self):
         return self.translate("description")
+
+class MethodFile(models.Model, TranslateMixin):
+    file = models.FileField(upload_to='method_files/')
+    short_description_cs = models.CharField(verbose_name=_("Short description"), max_length=150)
+    short_description_en = models.CharField(verbose_name=_("Short description"), max_length=150)
+
+    def __str__(self):
+        return self.translate("short_description")
+
+    def short_description(self):
+        return self.translate("short_description")
+
+    class Meta:
+        verbose_name = _("Method file")
+        verbose_name_plural = _("Method files")
