@@ -12,6 +12,7 @@ from catalog.views import (
     ContactPersonRevealEmailView,
     ContactPersonRevealPhoneView,
     MdescView,
+    MethodView,
 )
 
 from map.views import (
@@ -37,7 +38,7 @@ urlpatterns = [
     ),
     path("measure/<int:pk>/", MeasureDetailView.as_view(), name="measure-detail"),
     path("contacts/", ContactPersonListView.as_view(), name="contacts"),
-    path("method/", ContactPersonListView.as_view(), name="method"),
+    path("method/", MethodView.as_view(), name="method"),
     path("markdownx/", include("markdownx.urls")),
     # path("<slug:slug>/", views.page_detail, name="page_detail"),
     path("css/hero/images-<int:pk>.css", HeroCssView.as_view(), name="hero_css"),

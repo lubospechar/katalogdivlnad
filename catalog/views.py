@@ -168,3 +168,15 @@ class MdescView(TemplateView):
         context["title"] = data.title()
         context["content"] = mark_safe(markdownify(data.content()))
         return context
+
+
+class MethodView(TemplateView):
+    template_name = "method.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        data = get_object_or_404(Page, slug="mdesc")
+
+        context["title"] = data.title()
+        context["content"] = mark_safe(markdownify(data.content()))
+        return context
